@@ -1,0 +1,29 @@
+@namespace FoodApp.Shared.Components
+@using FoodApp.Shared.Models
+
+@code {
+    [Parameter]
+    public List<Recipe> Recipes { get; set; } = new();
+}
+
+<div class="recipe-list">
+    @foreach (var recipe in Recipes)
+    {
+        <div class="recipe-item">
+            <RecipeCard Recipe="@recipe" />
+        </div>
+    }
+</div>
+
+<style>
+    .recipe-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    .recipe-item {
+        width: 100%;
+    }
+</style> 

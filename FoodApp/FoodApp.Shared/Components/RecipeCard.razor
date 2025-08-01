@@ -1,0 +1,161 @@
+@namespace FoodApp.Shared.Components
+@using FoodApp.Shared.Models
+@using FoodApp.Shared.Services
+@inject IRecipeService RecipeService
+@inject NavigationManager NavigationManager
+
+@code {
+    [Parameter]
+    public required Recipe Recipe { get; set; }
+
+    private bool IsFavorite { get; set; }
+    private bool IsLoading { get; set; } = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            IsFavorite = await RecipeService.IsFavoriteAsync(Recipe.Id);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error checking favorite status: {ex.Message}");
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task ToggleFavorite()
+    {
+        try
+        {
+            IsFavorite = await RecipeService.ToggleFavoriteAsync(Recipe.Id);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error toggling favorite: {ex.Message}");
+        }
+    }
+
+    private void NavigateToDetails()
+    {
+        NavigationManager.NavigateTo($"/recipe/{Recipe.Id}");
+    }
+}
+
+<div class="recipe-card" @onclick="NavigateToDetails">
+    <div class="recipe-image">
+        <img src="@Recipe.ImageUrl" alt="@Recipe.Title" />
+        <button class="favorite-button @(IsFavorite ? "favorite" : "")" @onclick="ToggleFavorite" @onclick:stopPropagation>
+            <i class="bi bi-heart@(IsFavorite ? "-fill" : "")"></i>
+        </button>
+    </div>
+    <div class="recipe-content">
+        <h3>@Recipe.Title</h3>
+        <p class="description">@Recipe.Description</p>
+        <div class="recipe-meta">
+            <span class="cooking-time">
+                <i class="bi bi-clock"></i> @Recipe.CookTime minutes
+            </span>
+            <span class="difficulty">
+                <i class="bi bi-signal"></i> @Recipe.Difficulty
+            </span>
+        </div>
+        <div class="recipe-tags">
+            @foreach (var tag in Recipe.Tags)
+            {
+                <span class="tag">@tag</span>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .recipe-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+
+    .recipe-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .recipe-image {
+        position: relative;
+    }
+
+    .recipe-image img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .favorite-button {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: white;
+        border: none;
+        border-radius: 50%;
+        width: 2.5rem;
+        height: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #666;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .favorite-button:hover {
+        transform: scale(1.1);
+    }
+
+    .favorite-button.favorite {
+        color: #dc3545;
+    }
+
+    .recipe-content {
+        padding: 1rem;
+    }
+
+    .recipe-content h3 {
+        margin: 0 0 0.5rem 0;
+        color: #333;
+    }
+
+    .description {
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .recipe-meta {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .recipe-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .tag {
+        background: #f0f0f0;
+        padding: 0.25rem 0.75rem;
+        border-radius: 16px;
+        font-size: 0.8rem;
+        color: #666;
+    }
+</style> 

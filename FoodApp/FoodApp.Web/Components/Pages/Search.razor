@@ -1,0 +1,342 @@
+@page "/search"
+@using FoodApp.Shared.Services
+@using FoodApp.Shared.Models
+@inject IRecipeService RecipeService
+@inject ILogger<Search> Logger
+
+<PageTitle>Search Recipes - FoodApp</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Search and Filter Panel -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🔍 Search & Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form @onsubmit="ApplyFilters">
+                        <!-- Search Term -->
+                        <div class="mb-3">
+                            <label for="searchTerm" class="form-label">Search Recipes</label>
+                            <input type="text" class="form-control" id="searchTerm" 
+                                   @bind="filter.SearchTerm" @bind:event="oninput"
+                                   placeholder="Search by name, ingredients...">
+                        </div>
+
+                        <!-- Category Filter -->
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" @bind="filter.Category">
+                                <option value="">All Categories</option>
+                                @if (categories != null)
+                                {
+                                    @foreach (var category in categories)
+                                    {
+                                        <option value="@category">@category</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Cuisine Filter -->
+                        <div class="mb-3">
+                            <label for="cuisine" class="form-label">Cuisine</label>
+                            <select class="form-select" id="cuisine" @bind="filter.Cuisine">
+                                <option value="">All Cuisines</option>
+                                @if (cuisines != null)
+                                {
+                                    @foreach (var cuisine in cuisines)
+                                    {
+                                        <option value="@cuisine">@cuisine</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Meal Type Filter -->
+                        <div class="mb-3">
+                            <label for="mealType" class="form-label">Meal Type</label>
+                            <select class="form-select" id="mealType" @bind="filter.MealType">
+                                <option value="">All Meal Types</option>
+                                @if (mealTypes != null)
+                                {
+                                    @foreach (var mealType in mealTypes)
+                                    {
+                                        <option value="@mealType">@mealType</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Difficulty Filter -->
+                        <div class="mb-3">
+                            <label for="difficulty" class="form-label">Difficulty</label>
+                            <select class="form-select" id="difficulty" @bind="filter.Difficulty">
+                                <option value="">All Difficulties</option>
+                                <option value="Easy">Easy</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+
+                        <!-- Time Filters -->
+                        <div class="mb-3">
+                            <label class="form-label">Maximum Cook Time (minutes)</label>
+                            <input type="number" class="form-control" @bind="filter.MaxCookTime" min="0" max="300">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Maximum Prep Time (minutes)</label>
+                            <input type="number" class="form-control" @bind="filter.MaxPrepTime" min="0" max="300">
+                        </div>
+
+                        <!-- Price Filter -->
+                        <div class="mb-3">
+                            <label class="form-label">Maximum Price per Serving ($)</label>
+                            <input type="number" class="form-control" @bind="filter.MaxPricePerServing" min="0" max="50" step="0.5">
+                        </div>
+
+                        <!-- Calorie Range -->
+                        <div class="mb-3">
+                            <label class="form-label">Calorie Range</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" class="form-control" @bind="filter.MinCalories" 
+                                           placeholder="Min" min="0" max="2000">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control" @bind="filter.MaxCalories" 
+                                           placeholder="Max" min="0" max="2000">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dietary Filters -->
+                        <div class="mb-3">
+                            <label class="form-label">Dietary Preferences</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="vegetarian" @bind="filter.Vegetarian">
+                                <label class="form-check-label" for="vegetarian">Vegetarian</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="vegan" @bind="filter.Vegan">
+                                <label class="form-check-label" for="vegan">Vegan</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="glutenFree" @bind="filter.GlutenFree">
+                                <label class="form-check-label" for="glutenFree">Gluten-Free</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="dairyFree" @bind="filter.DairyFree">
+                                <label class="form-check-label" for="dairyFree">Dairy-Free</label>
+                            </div>
+                        </div>
+
+                        <!-- Sort Options -->
+                        <div class="mb-3">
+                            <label for="sortBy" class="form-label">Sort By</label>
+                            <select class="form-select" id="sortBy" @bind="filter.SortBy">
+                                <option value="">Name (A-Z)</option>
+                                <option value="name">Name (Z-A)</option>
+                                <option value="cooktime">Cook Time (Low to High)</option>
+                                <option value="preptime">Prep Time (Low to High)</option>
+                                <option value="price">Price (Low to High)</option>
+                                <option value="calories">Calories (Low to High)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="sortDesc" @bind="filter.SortDescending">
+                                <label class="form-check-label" for="sortDesc">Reverse Sort Order</label>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" disabled="@isLoading">
+                                @if (isLoading)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                    <span>Searching...</span>
+                                }
+                                else
+                                {
+                                    <span>🔍 Search Recipes</span>
+                                }
+                            </button>
+                            <button type="button" class="btn btn-secondary" @onclick="ClearFilters">
+                                🗑️ Clear Filters
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Search Results</h2>
+                @if (recipes != null)
+                {
+                    <span class="badge bg-primary">@recipes.Count recipes found</span>
+                }
+            </div>
+
+            @if (isLoading)
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-spinner fa-spin"></i> Searching recipes...
+                </div>
+            }
+            else if (recipes != null && recipes.Any())
+            {
+                <div class="row">
+                    @foreach (var recipe in recipes)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                                {
+                                    <img src="@recipe.ImageUrl" class="card-img-top" alt="@recipe.Title" 
+                                         style="height: 200px; object-fit: cover;">
+                                }
+                                <div class="card-body">
+                                    <h5 class="card-title">@recipe.Title</h5>
+                                    <p class="card-text">@(recipe.Description?.Length > 100 ? recipe.Description.Substring(0, 100) + "..." : recipe.Description)</p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock"></i> @recipe.CookTime min
+                                            <i class="fas fa-users ms-2"></i> @recipe.Servings servings
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="fas fa-dollar-sign"></i> @recipe.PricePerServing
+                                        </small>
+                                    </div>
+
+                                    @if (recipe.DietaryProperties != null)
+                                    {
+                                        <div class="mb-2">
+                                            @if (recipe.DietaryProperties.Vegetarian)
+                                            {
+                                                <span class="badge bg-success me-1">Vegetarian</span>
+                                            }
+                                            @if (recipe.DietaryProperties.Vegan)
+                                            {
+                                                <span class="badge bg-success me-1">Vegan</span>
+                                            }
+                                            @if (recipe.DietaryProperties.GlutenFree)
+                                            {
+                                                <span class="badge bg-warning me-1">Gluten-Free</span>
+                                            }
+                                            @if (recipe.DietaryProperties.DairyFree)
+                                            {
+                                                <span class="badge bg-info me-1">Dairy-Free</span>
+                                            }
+                                        </div>
+                                    }
+
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-tag"></i> @recipe.Category
+                                            @if (recipe.Cuisines.Any())
+                                            {
+                                                <i class="fas fa-globe ms-2"></i> @string.Join(", ", recipe.Cuisines)
+                                            }
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="btn btn-primary btn-sm" @onclick="() => ViewRecipe(recipe.Id)">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    <h5>Error Searching Recipes:</h5>
+                    <pre>@errorMessage</pre>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <h5>No recipes found</h5>
+                    <p>Try adjusting your search criteria or filters to find more recipes.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Recipe>? recipes;
+    private List<string>? categories;
+    private List<string>? cuisines;
+    private List<string>? mealTypes;
+    private bool isLoading = false;
+    private string errorMessage = string.Empty;
+    private RecipeFilter filter = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFilterOptions();
+        await ApplyFilters();
+    }
+
+    private async Task LoadFilterOptions()
+    {
+        try
+        {
+            categories = await RecipeService.GetAllCategoriesAsync();
+            cuisines = await RecipeService.GetAllCuisinesAsync();
+            mealTypes = await RecipeService.GetAllMealTypesAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error loading filter options");
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task ApplyFilters()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = string.Empty;
+            
+            recipes = await RecipeService.FilterRecipesAsync(filter);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error applying filters");
+            errorMessage = ex.Message;
+            recipes = new List<Recipe>();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ClearFilters()
+    {
+        filter = new RecipeFilter();
+        StateHasChanged();
+    }
+
+    private void ViewRecipe(int recipeId)
+    {
+        // TODO: Navigate to recipe detail page
+        // NavigationManager.NavigateTo($"/recipe/{recipeId}");
+    }
+} 

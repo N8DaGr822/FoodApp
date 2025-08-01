@@ -1,0 +1,301 @@
+﻿@inherits LayoutComponentBase
+@using FoodApp.Shared.Components
+
+<div class="page">
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="/" class="brand-link">
+                    <i class="bi bi-egg-fried"></i>
+                    <span>FoodApp</span>
+                </a>
+            </div>
+            
+            <button class="navbar-toggler" @onclick="ToggleNavMenu">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="@($"navbar-menu {(NavMenuOpen ? "show" : "")}")">
+                <div class="navbar-nav">
+                    <a href="/" class="nav-item @(IsActive("/") ? "active" : "")">
+                        <i class="bi bi-house"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="/recipes" class="nav-item @(IsActive("/recipes") ? "active" : "")">
+                        <i class="bi bi-book"></i>
+                        <span>Recipes</span>
+                    </a>
+                    <a href="/favorites" class="nav-item @(IsActive("/favorites") ? "active" : "")">
+                        <i class="bi bi-heart"></i>
+                        <span>Favorites</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <article class="content">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" class="error-ui" data-nosnippet>
+    <div class="error-content">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div class="error-message">
+            <h3>Oops! Something went wrong</h3>
+            <p>An unhandled error has occurred. Please try again.</p>
+        </div>
+        <div class="error-actions">
+            <a href="." class="reload-button">
+                <i class="bi bi-arrow-clockwise"></i>
+                Reload
+            </a>
+            <button class="dismiss-button" @onclick="DismissError">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool NavMenuOpen { get; set; }
+
+    [Inject]
+    public required NavigationManager NavigationManager { get; set; }
+
+    [Inject]
+    public required IJSRuntime JSRuntime { get; set; }
+
+    private void ToggleNavMenu()
+    {
+        NavMenuOpen = !NavMenuOpen;
+    }
+
+    private bool IsActive(string path)
+    {
+        return NavigationManager.Uri.EndsWith(path, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task DismissError()
+    {
+        await JSRuntime.InvokeVoidAsync("document.getElementById('blazor-error-ui').remove");
+    }
+}
+
+<style>
+    .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .navbar {
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        display: inline;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+    }
+
+    .navbar-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .navbar-brand {
+        display: flex;
+        align-items: center;
+    }
+
+    .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        color: #2c3e50;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .brand-link i {
+        color: #3498db;
+        font-size: 1.8rem;
+    }
+
+    .navbar-toggler {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #2c3e50;
+        cursor: pointer;
+        padding: 0.5rem;
+    }
+
+    .navbar-menu {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .navbar-nav {
+        display: flex;
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        color: #7f8c8d;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .nav-item:hover {
+        background-color: #f8fafc;
+        color: #3498db;
+    }
+
+    .nav-item.active {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .nav-item i {
+        font-size: 1.2rem;
+    }
+
+    main {
+        flex: 1;
+        padding: 0;
+        margin-top: 4rem;
+    }
+
+    .content {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .error-ui {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        z-index: 1000;
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        border-radius: 8px;
+        margin: 1rem;
+        padding: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .error-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .error-content i {
+        color: #856404;
+        font-size: 1.5rem;
+    }
+
+    .error-message {
+        flex: 1;
+    }
+
+    .error-message h3 {
+        margin: 0;
+        color: #856404;
+        font-size: 1rem;
+    }
+
+    .error-message p {
+        margin: 0;
+        color: #856404;
+        font-size: 0.875rem;
+    }
+
+    .error-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .reload-button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background-color: #856404;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        transition: background-color 0.3s ease;
+    }
+
+    .reload-button:hover {
+        background-color: #6b5203;
+    }
+
+    .dismiss-button {
+        background: none;
+        border: none;
+        color: #856404;
+        cursor: pointer;
+        padding: 0.5rem;
+        font-size: 1.2rem;
+        transition: color 0.3s ease;
+    }
+
+    .dismiss-button:hover {
+        color: #6b5203;
+    }
+
+    @@media (max-width: 768px) {
+        .navbar-toggler {
+            display: block;
+        }
+
+        .navbar-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-menu.show {
+            display: block;
+        }
+
+        .navbar-nav {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            width: 100%;
+            justify-content: flex-start;
+        }
+    }
+</style>

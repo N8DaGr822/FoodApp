@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "FoodApp", "FoodApp", "{7BEE071A-41ED-4FD9-AE85-E49335D5C6A7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FoodApp.Shared", "FoodApp\FoodApp.Shared\FoodApp.Shared.csproj", "{9A9FABC7-022C-44FB-BD58-E491D98A619A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FoodApp.Web", "FoodApp\FoodApp.Web\FoodApp.Web.csproj", "{734D7896-714B-429C-8A81-35FCB8883EBC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9A9FABC7-022C-44FB-BD58-E491D98A619A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A9FABC7-022C-44FB-BD58-E491D98A619A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A9FABC7-022C-44FB-BD58-E491D98A619A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A9FABC7-022C-44FB-BD58-E491D98A619A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{734D7896-714B-429C-8A81-35FCB8883EBC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{734D7896-714B-429C-8A81-35FCB8883EBC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{734D7896-714B-429C-8A81-35FCB8883EBC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{734D7896-714B-429C-8A81-35FCB8883EBC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{9A9FABC7-022C-44FB-BD58-E491D98A619A} = {7BEE071A-41ED-4FD9-AE85-E49335D5C6A7}
+		{734D7896-714B-429C-8A81-35FCB8883EBC} = {7BEE071A-41ED-4FD9-AE85-E49335D5C6A7}
+	EndGlobalSection
+EndGlobal

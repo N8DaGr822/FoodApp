@@ -1,0 +1,94 @@
+@page "/test-connection"
+@using FoodApp.Shared.Services
+@inject IRecipeService RecipeService
+@inject ILogger<TestConnection> Logger
+
+<PageTitle>Database Test - FoodApp</PageTitle>
+
+<div class="container mt-4">
+    <h1>Database Connection Test</h1>
+    
+    @if (isLoading)
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-spinner fa-spin"></i> Testing database connection...
+        </div>
+    }
+    
+    @if (!string.IsNullOrEmpty(result))
+    {
+        <div class="alert @(isSuccess ? "alert-success" : "alert-danger")">
+            <h5>Test Result:</h5>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;">@result</pre>
+        </div>
+    }
+    
+    <button class="btn btn-primary" @onclick="TestDatabaseConnection" disabled="@isLoading">
+        @if (isLoading)
+        {
+            <span>Testing...</span>
+        }
+        else
+        {
+            <span>Test Database Connection</span>
+        }
+    </button>
+    
+    <div class="mt-3">
+        <a href="/" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+
+@code {
+    private bool isLoading = false;
+    private bool isSuccess = false;
+    private string result = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Auto-test on page load
+        await TestDatabaseConnection();
+    }
+
+    private async Task TestDatabaseConnection()
+    {
+        isLoading = true;
+        result = string.Empty;
+        
+        try
+        {
+            Logger.LogInformation("Starting database connection test");
+            result = "🔄 Testing database connection...\n";
+            StateHasChanged();
+            
+            // Test the database by getting random recipes
+            var recipes = await RecipeService.GetRandomRecipesAsync(3);
+            
+            if (recipes != null && recipes.Any())
+            {
+                isSuccess = true;
+                result = $"✅ Database Connection Successful!\n\nFound {recipes.Count} recipe(s) in database:\n";
+                foreach (var recipe in recipes)
+                {
+                    result += $"- {recipe.Title} (ID: {recipe.Id})\n";
+                }
+            }
+            else
+            {
+                isSuccess = false;
+                result = "❌ Database Connection Failed: No recipes found in database";
+            }
+        }
+        catch (Exception ex)
+        {
+            isSuccess = false;
+            result = $"❌ Database Connection Failed:\nError: {ex.Message}\n\nStack Trace:\n{ex.StackTrace}";
+            Logger.LogError(ex, "Database connection test failed");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+} 

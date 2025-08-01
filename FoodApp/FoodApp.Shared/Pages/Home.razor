@@ -1,0 +1,241 @@
+﻿@page "/"
+@using FoodApp.Shared.Models
+@using FoodApp.Shared.Services
+@using FoodApp.Shared.Components
+@inject IRecipeService RecipeService
+
+<PageTitle>Welcome to FoodApp - Your Culinary Companion</PageTitle>
+
+<div class="home-page">
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Welcome to FoodApp</h1>
+            <p class="hero-subtitle">Your personal culinary companion for discovering, saving, and sharing amazing recipes</p>
+            <div class="hero-buttons">
+                <a href="/recipes" class="primary-button">
+                    <i class="bi bi-search"></i>
+                    Browse Recipes
+                </a>
+                <a href="/favorites" class="secondary-button">
+                    <i class="bi bi-heart"></i>
+                    View Favorites
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <h2>Why Choose FoodApp?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="bi bi-book"></i>
+                <h3>Curated Collection</h3>
+                <p>Explore our carefully selected collection of delicious recipes from various cuisines</p>
+            </div>
+            <div class="feature-card">
+                <i class="bi bi-heart"></i>
+                <h3>Save Favorites</h3>
+                <p>Build your personal cookbook by saving your favorite recipes</p>
+            </div>
+            <div class="feature-card">
+                <i class="bi bi-clock"></i>
+                <h3>Quick & Easy</h3>
+                <p>Find recipes that fit your schedule with our cooking time filters</p>
+            </div>
+            <div class="feature-card">
+                <i class="bi bi-tags"></i>
+                <h3>Smart Categories</h3>
+                <p>Browse recipes by cuisine, difficulty, or dietary preferences</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-recipes">
+        <h2>Featured Recipes</h2>
+        @if (FeaturedRecipes.Any())
+        {
+            <div class="featured-grid">
+                <RecipeList Recipes="@FeaturedRecipes" />
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private List<Recipe> FeaturedRecipes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var allRecipes = await RecipeService.GetRecipesAsync();
+            FeaturedRecipes = allRecipes.Take(3).ToList();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading featured recipes: {ex.Message}");
+        }
+    }
+}
+
+<style>
+    .home-page {
+        min-height: 100vh;
+    }
+
+    .hero-section {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+        background-size: cover;
+        background-position: center;
+        min-height: 600px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: white;
+        padding: 2rem;
+    }
+
+    .hero-content {
+        max-width: 800px;
+    }
+
+    .hero-content h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .primary-button, .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .primary-button {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .primary-button:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .secondary-button {
+        background-color: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+    .secondary-button:hover {
+        background-color: white;
+        color: #2c3e50;
+        transform: translateY(-2px);
+    }
+
+    .features-section {
+        padding: 5rem 2rem;
+        background-color: #f8fafc;
+    }
+
+    .features-section h2 {
+        text-align: center;
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 3rem;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-card i {
+        font-size: 2.5rem;
+        color: #3498db;
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .feature-card p {
+        color: #7f8c8d;
+        line-height: 1.6;
+    }
+
+    .featured-recipes {
+        padding: 5rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .featured-recipes h2 {
+        text-align: center;
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 3rem;
+    }
+
+    .featured-grid {
+        margin-top: 2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .hero-content h1 {
+            font-size: 2.5rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

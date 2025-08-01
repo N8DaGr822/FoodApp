@@ -1,0 +1,150 @@
+@page "/recipes"
+@using FoodApp.Shared.Models
+@using FoodApp.Shared.Services
+@inject ISpoonacularService SpoonacularService
+
+<PageTitle>Recipes - FoodApp</PageTitle>
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1>Discover Recipes</h1>
+            <p class="text-muted">Explore our collection of delicious recipes</p>
+        </div>
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text" class="form-control" @bind="searchQuery" @bind:event="oninput" placeholder="Search recipes...">
+                <button class="btn btn-primary" @onclick="SearchRecipesAsync">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @error
+        </div>
+    }
+    else if (recipes != null && recipes.Any())
+    {
+        <div class="row">
+            @foreach (var recipe in recipes)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                        {
+                            <img src="@recipe.ImageUrl" class="card-img-top" alt="@recipe.Title" style="height: 200px; object-fit: cover;">
+                        }
+                        <div class="card-body">
+                            <h5 class="card-title">@recipe.Title</h5>
+                            <p class="card-text text-truncate">@recipe.Description</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted me-2">
+                                        <i class="bi bi-clock"></i> @recipe.CookTime min
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="bi bi-people"></i> @recipe.Servings servings
+                                    </small>
+                                </div>
+                                <a href="/recipe/@recipe.Id" class="btn btn-primary">View Recipe</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(searchQuery))
+    {
+        <div class="alert alert-info" role="alert">
+            No recipes found for "@searchQuery"
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            Loading recipes...
+        </div>
+    }
+</div>
+
+@code {
+    private string searchQuery = "";
+    private List<Recipe>? recipes;
+    private bool isLoading;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Console.WriteLine("OnInitializedAsync called");
+        await LoadRandomRecipes();
+    }
+
+    private async Task LoadRandomRecipes()
+    {
+        Console.WriteLine("LoadRandomRecipes called");
+        isLoading = true;
+        error = null;
+        recipes = null;
+
+        try
+        {
+            Console.WriteLine("Calling GetRandomRecipesAsync");
+            recipes = await SpoonacularService.GetRandomRecipesAsync(12);
+            Console.WriteLine($"GetRandomRecipesAsync returned {recipes?.Count ?? 0} recipes");
+        }
+        catch (Exception ex)
+        {
+            error = "An error occurred while loading recipes. Please try again.";
+            Console.WriteLine($"Error loading random recipes: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SearchRecipesAsync()
+    {
+        Console.WriteLine($"SearchRecipesAsync called with query: {searchQuery}");
+        if (string.IsNullOrWhiteSpace(searchQuery))
+        {
+            await LoadRandomRecipes();
+            return;
+        }
+
+        isLoading = true;
+        error = null;
+        recipes = null;
+
+        try
+        {
+            Console.WriteLine("Calling SearchRecipesAsync");
+            recipes = await SpoonacularService.SearchRecipesAsync(searchQuery, 12);
+            Console.WriteLine($"SearchRecipesAsync returned {recipes?.Count ?? 0} recipes");
+        }
+        catch (Exception ex)
+        {
+            error = "An error occurred while searching for recipes. Please try again.";
+            Console.WriteLine($"Error searching recipes: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+} 

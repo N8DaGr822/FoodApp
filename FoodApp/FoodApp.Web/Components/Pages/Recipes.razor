@@ -1,0 +1,136 @@
+@page "/recipes"
+@using FoodApp.Shared.Services
+@using FoodApp.Shared.Models
+@inject IRecipeService RecipeService
+@inject ILogger<Recipes> Logger
+
+<PageTitle>Recipes - FoodApp</PageTitle>
+
+<div class="container mt-4">
+    <h1>Recipe Collection</h1>
+    
+    @if (isLoading)
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-spinner fa-spin"></i> Loading recipes from database...
+        </div>
+    }
+    else if (recipes != null && recipes.Any())
+    {
+        <div class="row">
+            @foreach (var recipe in recipes)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                        {
+                            <img src="@recipe.ImageUrl" class="card-img-top" alt="@recipe.Title" style="height: 200px; object-fit: cover;">
+                        }
+                        <div class="card-body">
+                            <h5 class="card-title">@recipe.Title</h5>
+                            <p class="card-text">@(recipe.Description?.Length > 100 ? recipe.Description.Substring(0, 100) + "..." : recipe.Description)</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> @recipe.CookTime min
+                                    <i class="fas fa-users ms-2"></i> @recipe.Servings servings
+                                </small>
+                            </div>
+                            @if (recipe.DietaryProperties != null)
+                            {
+                                <div class="mt-2">
+                                    @if (recipe.DietaryProperties.Vegetarian)
+                                    {
+                                        <span class="badge bg-success me-1">Vegetarian</span>
+                                    }
+                                    @if (recipe.DietaryProperties.Vegan)
+                                    {
+                                        <span class="badge bg-success me-1">Vegan</span>
+                                    }
+                                    @if (recipe.DietaryProperties.GlutenFree)
+                                    {
+                                        <span class="badge bg-warning me-1">Gluten-Free</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary btn-sm" @onclick="() => ViewRecipe(recipe.Id)">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            <h5>Error Loading Recipes:</h5>
+            <pre>@errorMessage</pre>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No recipes found in database. Try refreshing the page.
+        </div>
+    }
+    
+    <div class="mt-3">
+        <button class="btn btn-primary" @onclick="LoadRecipes" disabled="@isLoading">
+            @if (isLoading)
+            {
+                <span>Loading...</span>
+            }
+            else
+            {
+                <span>Refresh Recipes</span>
+            }
+        </button>
+        <a href="/" class="btn btn-secondary ms-2">Back to Home</a>
+    </div>
+</div>
+
+@code {
+    private List<Recipe>? recipes;
+    private bool isLoading = false;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRecipes();
+    }
+
+    private async Task LoadRecipes()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        
+        try
+        {
+            Logger.LogInformation("Loading recipes from database");
+            recipes = await RecipeService.GetRandomRecipesAsync(12);
+            
+            if (recipes == null || !recipes.Any())
+            {
+                errorMessage = "No recipes were found in the database.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading recipes: {ex.Message}";
+            Logger.LogError(ex, "Error loading recipes from database");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ViewRecipe(int recipeId)
+    {
+        // TODO: Navigate to recipe details page
+        Logger.LogInformation($"Viewing recipe: {recipeId}");
+    }
+} 
